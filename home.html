@@ -802,18 +802,25 @@ updateShippingProgress(totalPrice);
 }
 
 
-function addToCart(productName, price){
+function addToCart(productName, price, qty = 1){
+    qty = Math.max(1, Math.floor(Number(qty) || 1));
     let existingProduct =
 cart.find(
 item => item.name === productName
 );
 if(existingProduct){
 
-existingProduct.quantity++;
+existingProduct.quantity += qty;
 
 saveCart();
 
 loadCart();
+
+showToast(
+productName +
+
+" Added To Cart 🛒"
+);
 
 return;
 }
@@ -821,7 +828,7 @@ cart.push({
 
 name: productName,
 price: price,
-quantity: 1
+quantity: qty
 
 });
 
@@ -982,6 +989,15 @@ function searchProducts(){
 }
 let selectedProductName = "";
 let selectedProductPrice = 0;
+let popupQuantity = 1;
+const POPUP_QUANTITY_MAX = 99;
+function updatePopupQuantity(){
+document.getElementById("popup-qty-value").innerText = popupQuantity;
+}
+function changePopupQuantity(delta){
+popupQuantity = Math.min(POPUP_QUANTITY_MAX, Math.max(1, popupQuantity + delta));
+updatePopupQuantity();
+}
 function showProduct(card){
 
 let title =
@@ -1012,12 +1028,16 @@ document.getElementById(
 "popup-image"
 ).src = image;
 
+popupQuantity = 1;
+updatePopupQuantity();
+
 document.getElementById("popup-cart-btn").onclick =
 function(){
 
     addToCart(
         selectedProductName,
-        selectedProductPrice
+        selectedProductPrice,
+        popupQuantity
     );
 
     closePopup();
@@ -1152,6 +1172,11 @@ onclick="closePopup()" aria-label="Close">✖</button>
 <img id="popup-image">
 
 <h3 id="popup-price"></h3>
+<div class="popup-quantity">
+<button type="button" id="popup-qty-minus" onclick="changePopupQuantity(-1)" aria-label="Decrease quantity">−</button>
+<span id="popup-qty-value">1</span>
+<button type="button" id="popup-qty-plus" onclick="changePopupQuantity(1)" aria-label="Increase quantity">+</button>
+</div>
 <button id="popup-cart-btn">
 Add To Cart 🛒
 </button>

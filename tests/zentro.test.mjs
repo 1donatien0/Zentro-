@@ -112,6 +112,37 @@ test("home.html: searchProducts filters cards by title and quick-view modal adds
   assert.equal(document.getElementById("product-popup").style.display, "none");
 });
 
+test("home.html: quick-view modal quantity selector resets, caps at 1, and adds the selected quantity", () => {
+  const app = loadHtmlApp("home.html");
+  const { document, localStorage, context, productCards } = app;
+
+  const firstCard = productCards[0];
+  context.showProduct(firstCard);
+  assert.equal(document.getElementById("popup-qty-value").innerText, 1);
+
+  context.changePopupQuantity(-1);
+  assert.equal(document.getElementById("popup-qty-value").innerText, 1);
+
+  context.changePopupQuantity(1);
+  context.changePopupQuantity(1);
+  assert.equal(document.getElementById("popup-qty-value").innerText, 3);
+
+  document.getElementById("popup-cart-btn").onclick();
+  assert.equal(document.getElementById("cart-count").innerText, 3);
+  assert.equal(document.getElementById("cart-total").innerText, "Total: ₹239,997");
+  assert.equal(document.getElementById("toast").classList.contains("show"), true);
+  assert.equal(document.getElementById("product-popup").style.display, "none");
+
+  const saved = JSON.parse(localStorage.getItem("cart"));
+  assert.deepEqual(saved, [{ name: "iPhone 16", price: 79999, quantity: 3 }]);
+
+  context.showProduct(productCards[1]);
+  assert.equal(document.getElementById("popup-qty-value").innerText, 1);
+
+  context.addToCart("iPhone 16", 79999);
+  assert.equal(document.getElementById("cart-count").innerText, 4);
+});
+
 test("checkout.html and success.html: mock checkout moves cart to lastOrder and confirmation renders it", () => {
   const cartPayload = JSON.stringify([{ name: "Smart Watch", price: 4999, quantity: 2 }]);
   const checkout = loadHtmlApp("checkout.html", { cart: cartPayload });
