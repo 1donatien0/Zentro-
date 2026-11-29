@@ -137,6 +137,52 @@ font-weight:600;
 
 cursor:pointer;
 }
+.popup-quantity{
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+gap:12px;
+
+margin-top:20px;
+}
+.popup-quantity button{
+
+width:40px;
+
+height:40px;
+
+border:1px solid #00c2ff;
+
+border-radius:10px;
+
+background:transparent;
+
+color:#00c2ff;
+
+font-size:20px;
+
+font-weight:700;
+
+cursor:pointer;
+}
+.popup-quantity button:hover{
+
+background:#00c2ff;
+
+color:white;
+}
+#popup-qty-value{
+
+min-width:32px;
+
+font-size:20px;
+
+font-weight:600;
+}
 #cart-sidebar::before{
 
 content:"";
