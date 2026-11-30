@@ -560,7 +560,7 @@ function enterWorld(){
         return;
     }
 
-    if(phone.length !== 10){
+    if(!/^\d{10}$/.test(phone)){
         alert("Please enter a valid 10-digit mobile number");
         return;
     }

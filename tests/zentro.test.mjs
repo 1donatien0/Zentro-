@@ -27,6 +27,23 @@ test("index.html: enterWorld validates empty name, empty phone, and phone length
   assert.equal(window.location.href, "index.html");
 });
 
+test("index.html: enterWorld rejects non-digit and formatted phone numbers", () => {
+  const app = loadHtmlApp("index.html");
+  const { document, window, localStorage, alerts, context } = app;
+
+  document.getElementById("nameInput").value = "Demo Shopper";
+
+  for (const phone of ["abcdefghij", "98765-4321", "98765 4321"]) {
+    document.getElementById("phoneInput").value = phone;
+    context.enterWorld();
+
+    assert.equal(alerts.at(-1), "Please enter a valid 10-digit mobile number");
+    assert.equal(localStorage.getItem("userName"), null);
+    assert.equal(localStorage.getItem("userPhone"), null);
+    assert.equal(window.location.href, "index.html");
+  }
+});
+
 test("index.html: enterWorld stores user details and redirects to home.html on valid input", () => {
   const app = loadHtmlApp("index.html");
   const { document, window, localStorage, alerts, context } = app;
