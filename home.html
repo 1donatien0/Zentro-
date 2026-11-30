@@ -1016,6 +1016,9 @@ price.replace("₹","")
 let image =
 card.querySelector("img").src;
 
+let imageAlt =
+card.querySelector("img").alt || title;
+
 document.getElementById(
 "popup-title"
 ).innerText = title;
@@ -1024,9 +1027,13 @@ document.getElementById(
 "popup-price"
 ).innerText = price;
 
+let popupImage =
 document.getElementById(
 "popup-image"
-).src = image;
+);
+
+popupImage.src = image;
+popupImage.alt = imageAlt;
 
 popupQuantity = 1;
 updatePopupQuantity();
@@ -1054,6 +1061,10 @@ function closePopup(){
 document.getElementById(
 "product-popup"
 ).style.display = "none";
+
+document.getElementById(
+"popup-image"
+).alt = "";
 
 }
 function animateCounters(){
@@ -1169,7 +1180,7 @@ onclick="closePopup()" aria-label="Close">✖</button>
 
 <h2 id="popup-title"></h2>
 
-<img id="popup-image">
+<img id="popup-image" alt="">
 
 <h3 id="popup-price"></h3>
 <div class="popup-quantity">
