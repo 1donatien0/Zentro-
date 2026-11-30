@@ -328,3 +328,34 @@ test("home.html: free shipping bar reflects a cart restored from localStorage", 
   assert.equal(document.getElementById("shipping-status").innerText, "Add ₹1 more for Free Delivery 🚚");
   assert.equal(document.getElementById("shipping-progress-bar").style.width, "99%");
 });
+
+test("home.html: popup image has a default empty alt in markup", () => {
+  const home = fs.readFileSync(path.join(process.cwd(), "home.html"), "utf8");
+  assert.match(home, /<img id="popup-image" alt="">/);
+});
+
+test("home.html: showProduct sets #popup-image alt to the selected product and updates on every open", () => {
+  const { document, context, productCards } = loadHtmlApp("home.html");
+  const popupImage = document.getElementById("popup-image");
+
+  context.showProduct(productCards[0]);
+  assert.equal(popupImage.alt, "iPhone 16");
+
+  context.showProduct(productCards[1]);
+  assert.equal(popupImage.alt, "Smart Watch");
+
+  context.showProduct(productCards[2]);
+  assert.equal(popupImage.alt, "Headphones");
+});
+
+test("home.html: showProduct prefers the card image's own alt and closePopup clears the popup alt", () => {
+  const { document, context, productCards } = loadHtmlApp("home.html");
+  const popupImage = document.getElementById("popup-image");
+
+  productCards[0]._children[0].alt = "Black iPhone 16 front view";
+  context.showProduct(productCards[0]);
+  assert.equal(popupImage.alt, "Black iPhone 16 front view");
+
+  context.closePopup();
+  assert.equal(popupImage.alt, "");
+});
