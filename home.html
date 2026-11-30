@@ -481,7 +481,7 @@ Premium Shopping Experience For Everyone
 
 <div>
 
-<h2 class="counter" data-target="10000">0</h2>
+<h2 class="counter" data-target="10000" data-label="10K+">0</h2>
 
 <p>Happy Customers</p>
 
@@ -489,7 +489,7 @@ Premium Shopping Experience For Everyone
 
 <div>
 
-<h2 class="counter" data-target="500">0</h2>
+<h2 class="counter" data-target="500" data-label="500+">0</h2>
 
 <p>Products</p>
 
@@ -497,7 +497,7 @@ Premium Shopping Experience For Everyone
 
 <div>
 
-<h2 class="counter" data-target="24">0</h2>
+<h2 class="counter" data-target="24" data-label="24/7">0</h2>
 
 <p>Support</p>
 
@@ -1072,49 +1072,47 @@ function animateCounters(){
 const counters =
 document.querySelectorAll(".counter");
 
+const duration = 2000;
+
 counters.forEach(counter => {
 
 const target =
 +counter.getAttribute("data-target");
 
-let count = 0;
+const label =
+counter.getAttribute("data-label") || String(target);
 
-const updateCounter = () => {
+let startTime = null;
 
-const increment = target / 100;
+const step = (timestamp) => {
 
-if(count < target){
+if(startTime === null){
 
-count += increment;
+startTime = timestamp;
+
+}
+
+const progress =
+Math.min((timestamp - startTime) / duration, 1);
+
+if(progress < 1){
+
+const eased = 1 - Math.pow(1 - progress, 3);
 
 counter.innerText =
-Math.ceil(count);
+Math.floor(eased * target);
 
-setTimeout(updateCounter,20);
+requestAnimationFrame(step);
 
 }else{
 
-if(target === 10000){
-
-counter.innerText = "10K+";
-
-}
-else if(target === 500){
-
-counter.innerText = "500+";
-
-}
-else{
-
-counter.innerText = "24/7";
-
-}
+counter.innerText = label;
 
 }
 
 };
 
-updateCounter();
+requestAnimationFrame(step);
 
 });
 

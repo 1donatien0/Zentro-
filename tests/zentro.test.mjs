@@ -359,3 +359,55 @@ test("home.html: showProduct prefers the card image's own alt and closePopup cle
   context.closePopup();
   assert.equal(popupImage.alt, "");
 });
+
+function runFrame(frames, timestamp) {
+  frames.splice(0).forEach((fn) => fn(timestamp));
+}
+
+test("home.html: stats counters declare data-label and JS has no hardcoded counter targets", () => {
+  const home = fs.readFileSync(path.join(process.cwd(), "home.html"), "utf8");
+
+  assert.match(home, /class="counter" data-target="10000" data-label="10K\+"/);
+  assert.match(home, /class="counter" data-target="500" data-label="500\+"/);
+  assert.match(home, /class="counter" data-target="24" data-label="24\/7"/);
+  assert.doesNotMatch(home, /target\s*===\s*\d+/);
+});
+
+test("home.html: animateCounters animates smoothly and finishes on each data-label", () => {
+  const { context, document, frames } = loadHtmlApp("home.html");
+  const counters = document.querySelectorAll(".counter");
+
+  context.animateCounters();
+  assert.equal(frames.length, 3);
+
+  runFrame(frames, 0);
+  assert.deepEqual(counters.map((c) => c.innerText), [0, 0, 0]);
+
+  runFrame(frames, 1000);
+  const targets = [10000, 500, 24];
+  counters.forEach((c, i) => {
+    assert.equal(typeof c.innerText, "number");
+    assert.ok(c.innerText > 0 && c.innerText < targets[i]);
+  });
+  assert.equal(frames.length, 3);
+
+  runFrame(frames, 2000);
+  assert.deepEqual(counters.map((c) => c.innerText), ["10K+", "500+", "24/7"]);
+  assert.equal(frames.length, 0);
+});
+
+test("home.html: animateCounters uses a custom data-label and falls back to the target number", () => {
+  const { context, document, frames } = loadHtmlApp("home.html");
+  const counters = document.querySelectorAll(".counter");
+
+  counters[0].getAttribute = (attr) => ({ "data-target": "99", "data-label": "99%" })[attr] ?? null;
+  counters[1].getAttribute = (attr) => ({ "data-target": "99" })[attr] ?? null;
+
+  context.animateCounters();
+  runFrame(frames, 0);
+  runFrame(frames, 2000);
+
+  assert.equal(counters[0].innerText, "99%");
+  assert.equal(counters[1].innerText, "99");
+  assert.equal(counters[2].innerText, "24/7");
+});
