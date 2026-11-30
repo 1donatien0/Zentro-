@@ -105,9 +105,13 @@ export function loadHtmlApp(htmlFile, initialStorage = {}) {
   const productCards = parseProductCards(html);
   const statsEl = createElement("", "section");
   const glowEl = createElement("", "div");
-  const counters = [...html.matchAll(/class="counter" data-target="(\d+)"/g)].map((c) => {
+  const counters = [...html.matchAll(/class="counter" data-target="(\d+)"(?: data-label="([^"]*)")?/g)].map((c) => {
     const el = createElement("", "h2");
-    el.getAttribute = (attr) => (attr === "data-target" ? c[1] : null);
+    el.getAttribute = (attr) => {
+      if (attr === "data-target") return c[1];
+      if (attr === "data-label") return c[2] ?? null;
+      return null;
+    };
     return el;
   });
 
@@ -154,6 +158,7 @@ export function loadHtmlApp(htmlFile, initialStorage = {}) {
 
   const timers = [];
   let nextTimerId = 1;
+  const frames = [];
 
   const context = vm.createContext({
     window: windowObj,
@@ -170,6 +175,10 @@ export function loadHtmlApp(htmlFile, initialStorage = {}) {
       const id = nextTimerId++;
       timers.push({ id, fn, ms });
       return id;
+    },
+    requestAnimationFrame(fn) {
+      frames.push(fn);
+      return frames.length;
     },
     clearTimeout(id) {
       const index = timers.findIndex((timer) => timer.id === id);
@@ -201,5 +210,6 @@ export function loadHtmlApp(htmlFile, initialStorage = {}) {
     alerts,
     productCards,
     timers,
+    frames,
   };
 }
