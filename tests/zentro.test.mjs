@@ -284,6 +284,16 @@ test("home.html and index.html: cart trigger, close icon and product cards use k
   assert.equal(productCards[0]._children[1].innerText, "iPhone 16");
 });
 
+test("index.html, home.html and checkout.html: every button declares a type", () => {
+  for (const file of ["index.html", "home.html", "checkout.html"]) {
+    const html = fs.readFileSync(path.join(process.cwd(), file), "utf8");
+    const tags = html.match(/<button\b[^>]*>/g) ?? [];
+    assert.ok(tags.length > 0, `${file} has no <button> tags`);
+    const missing = tags.filter((tag) => !/\stype\s*=/.test(tag));
+    assert.deepEqual(missing, [], `${file} has <button> tags without a type attribute`);
+  }
+});
+
 test("home.html: getShippingProgress covers empty, partial, exact, over-threshold and invalid totals", () => {
   const { context } = loadHtmlApp("home.html");
 
