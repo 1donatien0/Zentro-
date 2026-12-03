@@ -32,14 +32,64 @@ function createClassList() {
   };
 }
 
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+// Serialize nodes built with createElement the way a browser does: their
+// text is escaped, so a "<img ...>" name never comes back as a tag.
+function serialized(node) {
+  if (node._fragment) return node._children.map(serialized).join("");
+  const inner = node._children.length
+    ? node._children.map(serialized).join("")
+    : escapeHtml(node.textContent ?? "");
+  const tag = String(node.tagName || "div").toLowerCase();
+  return `<${tag}>${inner}</${tag}>`;
+}
+
 function createElement(id = "", tagName = "div") {
   return {
     id,
     tagName: tagName.toUpperCase(),
     value: "",
     innerText: "",
-    textContent: "",
-    innerHTML: "",
+    _text: "",
+    _html: "",
+    _parent: null,
+    _fragment: false,
+    get textContent() {
+      return this._children.length ? this._children.map((c) => c.textContent).join("") : this._text;
+    },
+    set textContent(value) {
+      this._children.length = 0;
+      this._text = String(value);
+    },
+    // A string set here is kept as is (e.g. "<p>No items yet</p>"); nodes
+    // appended with appendChild are serialized with their text escaped.
+    get innerHTML() {
+      return this._children.length ? this._children.map(serialized).join("") : this._html;
+    },
+    set innerHTML(value) {
+      this._children.length = 0;
+      this._html = String(value);
+    },
+    appendChild(child) {
+      if (child._fragment) {
+        for (const node of child._children.splice(0)) this.appendChild(node);
+        return child;
+      }
+      if (child._parent) {
+        const siblings = child._parent._children;
+        siblings.splice(siblings.indexOf(child), 1);
+      }
+      child._parent = this;
+      this._children.push(child);
+      return child;
+    },
     src: "",
     style: {},
     classList: createClassList(),
@@ -120,6 +170,14 @@ export function loadHtmlApp(htmlFile, initialStorage = {}) {
   const alerts = [];
 
   const document = {
+    createElement(tag) {
+      return createElement("", tag);
+    },
+    createDocumentFragment() {
+      const fragment = createElement("", "documentfragment");
+      fragment._fragment = true;
+      return fragment;
+    },
     getElementById(id) {
       if (!elementsById.has(id)) elementsById.set(id, createElement(id));
       return elementsById.get(id);
