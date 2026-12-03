@@ -458,7 +458,7 @@ onkeyup="searchProducts()">
 🛍️ <span id="cart-count">0</span>
 </button>
 
-<button onclick="clearCart()">
+<button type="button" onclick="clearCart()">
 Reset
 </button>
 
@@ -766,7 +766,7 @@ document.getElementById(
 ✅ ${item.name}
 </p>
 
-<button onclick="decreaseQuantity('${item.name}')">
+<button type="button" onclick="decreaseQuantity('${item.name}')">
 -
 </button>
 
@@ -774,7 +774,7 @@ document.getElementById(
 ${item.quantity}
 </span>
 
-<button onclick="increaseQuantity('${item.name}')">
+<button type="button" onclick="increaseQuantity('${item.name}')">
 +
 </button>
 
@@ -1161,10 +1161,10 @@ observer.observe(statsSection);
 <div id="cart-total">
 Total: ₹0
 </div>
-<button onclick="proceedToCheckout()">
+<button type="button" onclick="proceedToCheckout()">
 Proceed To Checkout 💳
 </button>
-<button onclick="closeCart()">
+<button type="button" onclick="closeCart()">
 Close
 </button>
 
@@ -1186,7 +1186,7 @@ onclick="closePopup()" aria-label="Close">✖</button>
 <span id="popup-qty-value">1</span>
 <button type="button" id="popup-qty-plus" onclick="changePopupQuantity(1)" aria-label="Increase quantity">+</button>
 </div>
-<button id="popup-cart-btn">
+<button type="button" id="popup-cart-btn">
 Add To Cart 🛒
 </button>
 </div>
