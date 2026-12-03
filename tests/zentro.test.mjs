@@ -106,6 +106,28 @@ test("home.html: cart add, repeat add, quantity controls, persistence, and reset
   assert.equal(reloaded.document.getElementById("cart-items").innerHTML, "<p>No items yet</p>");
 });
 
+test("home.html: a tampered cart name is text and an apostrophe still decrements", () => {
+  const payload = "<img src=x onerror=alert(1)>";
+  const app = loadHtmlApp("home.html", {
+    cart: JSON.stringify([
+      { name: payload, price: 10, quantity: 2 },
+      { name: "O'Brien", price: 5, quantity: 2 },
+    ]),
+  });
+  const items = app.document.getElementById("cart-items");
+
+  assert.match(items.innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.doesNotMatch(items.innerHTML, /<img\b/);
+  assert.equal(app.document.getElementById("cart-count").innerText, 4);
+
+  const row = items._children.find((node) => node.textContent.includes("O'Brien"));
+  assert.ok(row, "the O'Brien cart row is rendered as a node");
+  const minus = row._children.find((node) => node.textContent === "-");
+  assert.equal(minus.type, "button");
+  minus.dispatchEvent({ type: "click" });
+  assert.equal(app.document.getElementById("cart-count").innerText, 3);
+});
+
 test("home.html: searchProducts filters cards by title and quick-view modal adds selected item", () => {
   const app = loadHtmlApp("home.html");
   const { document, context, productCards } = app;
@@ -222,6 +244,16 @@ test("success.html: handles valid JSON that is not an array", () => {
   });
 
   assert.equal(app.document.getElementById("order-items").innerHTML, "");
+});
+
+test("success.html: a tampered order name is text", () => {
+  const payload = "<img src=x onerror=alert(1)>";
+  const app = loadHtmlApp("success.html", {
+    lastOrder: JSON.stringify([{ name: payload, price: 10, quantity: 2 }]),
+  });
+  const items = app.document.getElementById("order-items");
+  assert.match(items.innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.doesNotMatch(items.innerHTML, /<img\b/);
 });
 
 test("home.html: proceedToCheckout blocks an empty cart and navigates once an item is added", () => {
