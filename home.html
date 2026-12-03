@@ -743,12 +743,15 @@ bar.classList.remove("unlocked");
 
 function loadCart(){
 
-document.getElementById(
-"cart-items"
-).innerHTML = "";
+const cartItems = document.getElementById("cart-items");
+cartItems.innerHTML = "";
 
 cartCount = 0;
 totalPrice = 0;
+
+// Build each item from DOM nodes: names come from localStorage and must
+// never be parsed as HTML or spliced into an inline handler.
+const fragment = document.createDocumentFragment();
 
 cart.forEach(item => {
 
@@ -757,35 +760,38 @@ cartCount += item.quantity;
 totalPrice +=
 item.price * item.quantity;
 
-document.getElementById(
-"cart-items"
-).innerHTML += `
-<div>
+const row = document.createElement("div");
 
-<p>
-✅ ${item.name}
-</p>
+const name = document.createElement("p");
+name.textContent = "✅ " + item.name;
 
-<button type="button" onclick="decreaseQuantity('${item.name}')">
--
-</button>
+const minus = document.createElement("button");
+minus.type = "button";
+minus.textContent = "-";
+minus.addEventListener("click", () => decreaseQuantity(item.name));
 
-<span>
-${item.quantity}
-</span>
+const qty = document.createElement("span");
+qty.textContent = String(item.quantity);
 
-<button type="button" onclick="increaseQuantity('${item.name}')">
-+
-</button>
+const plus = document.createElement("button");
+plus.type = "button";
+plus.textContent = "+";
+plus.addEventListener("click", () => increaseQuantity(item.name));
 
-<p>
-₹${item.price}
-</p>
+const price = document.createElement("p");
+price.textContent = "₹" + item.price;
 
-</div>
-`;
+row.appendChild(name);
+row.appendChild(minus);
+row.appendChild(qty);
+row.appendChild(plus);
+row.appendChild(price);
+
+fragment.appendChild(row);
 
 });
+
+cartItems.appendChild(fragment);
 
 document.getElementById(
 "cart-count"
