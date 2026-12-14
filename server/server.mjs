@@ -105,11 +105,13 @@ function readJsonBody(req, { limit = MAX_ORDER_BODY_BYTES } = {}) {
     };
 
     req.on("data", (chunk) => {
+      if (settled) return;
       size += chunk.length;
       if (size > limit) {
         const err = new Error("Payload Too Large");
         err.code = "PAYLOAD_TOO_LARGE";
-        req.destroy();
+        // Reject without destroying the socket so the caller can still
+        // answer 413 while the client finishes sending.
         fail(err);
         return;
       }
