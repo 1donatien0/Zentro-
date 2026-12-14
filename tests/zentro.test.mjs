@@ -1158,7 +1158,6 @@ test("checkout.html placeOrder completes when localStorage.getItem throws (#144)
   assert.equal(app.window.location.href, "success.html");
 });
 
-
 test("home.html: skip link is the first focusable element and targets a focusable main (#70)", () => {
   const html = fs.readFileSync("home.html", "utf8");
   assert.match(html, /<body>\s*<a href="#main-content" class="skip-link">Skip to main content<\/a>/);
@@ -1188,4 +1187,47 @@ test("style.css: skip link is off-screen until focused and has a visible outline
   const css = fs.readFileSync("style.css", "utf8");
   assert.match(css, /\.skip-link\s*\{[^}]*position:\s*fixed;[^}]*transform:\s*translateY\(calc\(-100% - 24px\)\);/);
   assert.match(css, /\.skip-link:focus\s*\{[^}]*transform:\s*none;[^}]*outline:\s*2px solid/);
+});
+
+test("home.html: a storage event from another tab reloads cart badge, total and sidebar", () => {
+  const app = loadHtmlApp("home.html");
+  const { document, window, localStorage } = app;
+
+  // Another open tab wrote the shared cart.
+  localStorage.setItem(
+    "cart",
+    JSON.stringify([{ name: "Coffee Mug", price: 299, quantity: 2 }])
+  );
+  window.dispatchEvent({ type: "storage", key: "cart" });
+
+  assert.equal(document.getElementById("cart-count").innerText, 2);
+  assert.equal(document.getElementById("cart-total").innerText, "Total: ₹598");
+  assert.match(
+    document.getElementById("cart-items").innerHTML,
+    /Coffee Mug/
+  );
+
+  // localStorage.clear() in another tab (key === null) empties the cart.
+  localStorage.clear();
+  window.dispatchEvent({ type: "storage", key: null });
+
+  assert.equal(document.getElementById("cart-count").innerText, 0);
+  assert.equal(document.getElementById("cart-total").innerText, "Total: ₹0");
+  assert.ok(
+    document.getElementById("cart-items")._children.some(
+      (node) => node.className === "cart-empty"
+    )
+  );
+});
+
+test("home.html: an unrelated storage event leaves the cart untouched", () => {
+  const app = loadHtmlApp("home.html", {
+    cart: JSON.stringify([{ name: "Coffee Mug", price: 299, quantity: 2 }]),
+  });
+  const { document, window } = app;
+
+  window.dispatchEvent({ type: "storage", key: "userName" });
+
+  assert.equal(document.getElementById("cart-count").innerText, 2);
+  assert.equal(document.getElementById("cart-total").innerText, "Total: ₹598");
 });
