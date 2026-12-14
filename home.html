@@ -192,12 +192,40 @@ box-shadow:
 rgba(0,194,255,.3);
 }
 
+@keyframes card-img-shimmer{
+
+0%{
+background-position:-200% 0;
+}
+
+100%{
+background-position:200% 0;
+}
+
+}
+
 .card img{
 
 width:100%;
 height:220px;
 transition:.5s;
 object-fit:cover;
+
+background:
+linear-gradient(
+90deg,
+#0f172a 0%,
+#1e293b 35%,
+#334155 50%,
+#1e293b 65%,
+#0f172a 100%
+);
+
+background-size:200% 100%;
+
+animation:
+card-img-shimmer 1.4s
+ease-in-out infinite;
 }
 .card:hover img{
 
@@ -402,6 +430,49 @@ padding:20px;
 position:relative;
 }
 
+/* Quick View glassmorphic cue (#111) */
+.card .quick-view-badge{
+position:absolute;
+top:96px;
+left:50%;
+z-index:2;
+transform:translate(-50%,8px);
+padding:8px 14px;
+border:1px solid rgba(255,255,255,.18);
+border-radius:999px;
+background:rgba(15,23,42,.45);
+color:#e2e8f0;
+font-size:.78rem;
+font-weight:600;
+letter-spacing:.04em;
+white-space:nowrap;
+backdrop-filter:blur(10px);
+-webkit-backdrop-filter:blur(10px);
+box-shadow:0 8px 24px rgba(0,0,0,.25);
+opacity:0;
+pointer-events:none;
+transition:opacity .25s ease, transform .25s ease;
+}
+
+.card:hover .quick-view-badge,
+.card:focus-within .quick-view-badge{
+opacity:1;
+transform:translate(-50%,0);
+}
+
+@media(max-width:768px){
+
+.card .quick-view-badge{
+top:88px;
+padding:6px 12px;
+font-size:.72rem;
+max-width:calc(100% - 24px);
+overflow:hidden;
+text-overflow:ellipsis;
+}
+
+}
+
 .card h3 button{
 width:auto;
 padding:0;
@@ -534,6 +605,7 @@ Premium Shopping Experience For Everyone
 
 <div class="card product-card">
 <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9" alt="iPhone 16">
+<span class="quick-view-badge" aria-hidden="true">Quick View</span>
 <div class="card-content">
 <h3>
 <button type="button" onclick="showProduct(this.closest('.product-card'))">iPhone 16</button>
@@ -545,6 +617,7 @@ Premium Shopping Experience For Everyone
 
 <div class="card product-card">
 <img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12" alt="Smart Watch">
+<span class="quick-view-badge" aria-hidden="true">Quick View</span>
 <div class="card-content">
 <h3>
 <button type="button" onclick="showProduct(this.closest('.product-card'))">Smart Watch</button>
@@ -556,6 +629,7 @@ Premium Shopping Experience For Everyone
 
 <div class="card product-card">
 <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e" alt="Headphones">
+<span class="quick-view-badge" aria-hidden="true">Quick View</span>
 <div class="card-content">
 <h3>
 <button type="button" onclick="showProduct(this.closest('.product-card'))">Headphones</button>
@@ -567,6 +641,7 @@ Premium Shopping Experience For Everyone
 
 <div class="card product-card">
 <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a" alt="Sneakers">
+<span class="quick-view-badge" aria-hidden="true">Quick View</span>
 <div class="card-content">
 <h3>
 <button type="button" onclick="showProduct(this.closest('.product-card'))">Sneakers</button>
@@ -577,6 +652,7 @@ Premium Shopping Experience For Everyone
 </div>
 <div class="card product-card">
 <img src="https://images.unsplash.com/photo-1624096104992-9b4fa3a279dd" alt="Apple Watch">
+<span class="quick-view-badge" aria-hidden="true">Quick View</span>
 <div class="card-content">
 <h3>
 <button type="button" onclick="showProduct(this.closest('.product-card'))">Apple Watch</button>
@@ -588,6 +664,7 @@ Premium Shopping Experience For Everyone
 
 <div class="card product-card">
 <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff" alt="Nike Shoes">
+<span class="quick-view-badge" aria-hidden="true">Quick View</span>
 <div class="card-content">
 <h3>
 <button type="button" onclick="showProduct(this.closest('.product-card'))">Nike Shoes</button>
@@ -599,6 +676,7 @@ Premium Shopping Experience For Everyone
 
 <div class="card product-card">
 <img src="https://images.unsplash.com/photo-1770278881151-7cd11eb115b0" alt="Laptop">
+<span class="quick-view-badge" aria-hidden="true">Quick View</span>
 <div class="card-content">
 <h3>
 <button type="button" onclick="showProduct(this.closest('.product-card'))">Laptop</button>
@@ -610,6 +688,7 @@ Premium Shopping Experience For Everyone
 
 <div class="card product-card">
 <img src="https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f" alt="Camera">
+<span class="quick-view-badge" aria-hidden="true">Quick View</span>
 <div class="card-content">
 <h3>
 <button type="button" onclick="showProduct(this.closest('.product-card'))">Camera</button>
@@ -621,6 +700,7 @@ Premium Shopping Experience For Everyone
 
 <div class="card product-card">
 <img src="https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7" alt="Gaming Mouse">
+<span class="quick-view-badge" aria-hidden="true">Quick View</span>
 <div class="card-content">
 <h3>
 <button type="button" onclick="showProduct(this.closest('.product-card'))">Gaming Mouse</button>
@@ -632,6 +712,7 @@ Premium Shopping Experience For Everyone
 
 <div class="card product-card">
 <img src="https://images.unsplash.com/photo-1618384887929-16ec33fab9ef" alt="Mechanical Keyboard">
+<span class="quick-view-badge" aria-hidden="true">Quick View</span>
 <div class="card-content">
 <h3>
 <button type="button" onclick="showProduct(this.closest('.product-card'))">Mechanical Keyboard</button>
@@ -643,6 +724,7 @@ Premium Shopping Experience For Everyone
 
 <div class="card product-card">
 <img src="https://images.unsplash.com/photo-1717865499857-ec35ce6e65fa" alt="MacBook Air">
+<span class="quick-view-badge" aria-hidden="true">Quick View</span>
 <div class="card-content">
 <h3>
 <button type="button" onclick="showProduct(this.closest('.product-card'))">MacBook Air</button>
@@ -654,6 +736,7 @@ Premium Shopping Experience For Everyone
 
 <div class="card product-card">
 <img src="https://images.unsplash.com/photo-1608043152269-423dbba4e7e1" alt="Bluetooth Speaker">
+<span class="quick-view-badge" aria-hidden="true">Quick View</span>
 <div class="card-content">
 <h3>
 <button type="button" onclick="showProduct(this.closest('.product-card'))">Bluetooth Speaker</button>
@@ -665,6 +748,7 @@ Premium Shopping Experience For Everyone
 
 <div class="card product-card">
 <img src="https://images.unsplash.com/photo-1572635196237-14b3f281503f" alt="Sunglasses">
+<span class="quick-view-badge" aria-hidden="true">Quick View</span>
 <div class="card-content">
 <h3>
 <button type="button" onclick="showProduct(this.closest('.product-card'))">Sunglasses</button>
@@ -676,6 +760,7 @@ Premium Shopping Experience For Everyone
 
 <div class="card product-card">
 <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab" alt="T-Shirt">
+<span class="quick-view-badge" aria-hidden="true">Quick View</span>
 <div class="card-content">
 <h3>
 <button type="button" onclick="showProduct(this.closest('.product-card'))">T-Shirt</button>
@@ -687,6 +772,7 @@ Premium Shopping Experience For Everyone
 
 <div class="card product-card">
 <img src="https://images.unsplash.com/photo-1597892657493-6847b9640bac" alt="Running Shoes">
+<span class="quick-view-badge" aria-hidden="true">Quick View</span>
 <div class="card-content">
 <h3>
 <button type="button" onclick="showProduct(this.closest('.product-card'))">Running Shoes</button>
@@ -698,6 +784,7 @@ Premium Shopping Experience For Everyone
 
 <div class="card product-card">
 <img src="https://images.unsplash.com/photo-1670177257750-9b47927f68eb" alt="Luxury Watch">
+<span class="quick-view-badge" aria-hidden="true">Quick View</span>
 <div class="card-content">
 <h3>
 <button type="button" onclick="showProduct(this.closest('.product-card'))">Luxury Watch</button>

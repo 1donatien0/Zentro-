@@ -575,6 +575,27 @@ test("home.html and index.html: cart trigger, close icon and product cards use k
   assert.equal(productCards[0]._children[1].innerText, "iPhone 16");
 });
 
+test("home.html: product cards declare image shimmer and Quick View badge cues (#111)", () => {
+  const home = fs.readFileSync(path.join(process.cwd(), "home.html"), "utf8");
+
+  assert.match(home, /@keyframes\s+card-img-shimmer\s*\{/);
+  assert.match(home, /\.card\s+img\s*\{[^}]*animation\s*:\s*card-img-shimmer\b/);
+  assert.match(home, /\.card\s+img\s*\{[^}]*background-size\s*:\s*200%\s+100%/);
+
+  assert.match(home, /\.card\s+\.quick-view-badge\s*\{[^}]*pointer-events\s*:\s*none/);
+  assert.match(
+    home,
+    /\.card:hover\s+\.quick-view-badge\s*,\s*\.card:focus-within\s+\.quick-view-badge\s*\{[^}]*opacity\s*:\s*1/,
+  );
+  assert.match(
+    home,
+    /@media\s*\(max-width:\s*768px\)\s*\{[\s\S]*?\.card\s+\.quick-view-badge\s*\{[^}]*max-width\s*:\s*calc\(100%\s*-\s*24px\)/,
+  );
+
+  const badges = home.match(/<span class="quick-view-badge" aria-hidden="true">Quick View<\/span>/g) ?? [];
+  assert.equal(badges.length, 16);
+});
+
 test("index.html, home.html and checkout.html: every button declares a type", () => {
   for (const file of ["index.html", "home.html", "checkout.html"]) {
     const html = fs.readFileSync(path.join(process.cwd(), file), "utf8");
