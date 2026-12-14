@@ -451,6 +451,8 @@ outline-offset:2px;
 </head>
 <body>
 
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
 <nav>
 
 <div class="logo">
@@ -485,6 +487,8 @@ Reset
 </div>
 
 </nav>
+
+<main id="main-content" tabindex="-1">
 
 <section class="hero">
 
@@ -704,6 +708,9 @@ Premium Shopping Experience For Everyone
 </div>
 <p id="no-results" role="status"></p>
 </div>
+
+</main>
+
 <script src="storage.js"></script>
 <script>
 
@@ -1384,9 +1391,7 @@ Add To Cart 🛒
 </div>
 
 </div>
-<div id="toast">
-✅ Added To Cart
-</div>
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <footer class="reveal">
 
 <h2>Zentro</h2>

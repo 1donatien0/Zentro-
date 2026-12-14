@@ -1157,3 +1157,35 @@ test("checkout.html placeOrder completes when localStorage.getItem throws (#144)
   assert.doesNotThrow(() => app.context.placeOrder());
   assert.equal(app.window.location.href, "success.html");
 });
+
+
+test("home.html: skip link is the first focusable element and targets a focusable main (#70)", () => {
+  const html = fs.readFileSync("home.html", "utf8");
+  assert.match(html, /<body>\s*<a href="#main-content" class="skip-link">Skip to main content<\/a>/);
+  assert.match(html, /<main id="main-content" tabindex="-1">/);
+  assert.equal((html.match(/<main\b/g) || []).length, 1);
+});
+
+test("home.html: main landmark wraps storefront content, not navigation or footer (#70)", () => {
+  const html = fs.readFileSync("home.html", "utf8");
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/);
+  assert.ok(main);
+  for (const marker of ['class="hero"', 'class="stats reveal"', 'class="section-title reveal"', 'class="products reveal"', 'id="no-results"']) {
+    assert.ok(main[1].includes(marker), `${marker} belongs inside main`);
+  }
+  assert.doesNotMatch(main[1], /<(?:nav|footer)\b|id="(?:cart-sidebar|product-popup|toast)"/);
+});
+
+test("home.html: toast is an initially empty polite atomic live region (#70)", () => {
+  const html = fs.readFileSync("home.html", "utf8");
+  assert.match(html, /<div id="toast" role="status" aria-live="polite" aria-atomic="true">\s*<\/div>/);
+  const { document, context } = loadHtmlApp("home.html");
+  context.showToast("Cart updated");
+  assert.equal(document.getElementById("toast").innerText, "Cart updated");
+});
+
+test("style.css: skip link is off-screen until focused and has a visible outline (#70)", () => {
+  const css = fs.readFileSync("style.css", "utf8");
+  assert.match(css, /\.skip-link\s*\{[^}]*position:\s*fixed;[^}]*transform:\s*translateY\(calc\(-100% - 24px\)\);/);
+  assert.match(css, /\.skip-link:focus\s*\{[^}]*transform:\s*none;[^}]*outline:\s*2px solid/);
+});
