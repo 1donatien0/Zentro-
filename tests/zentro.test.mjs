@@ -587,6 +587,10 @@ test("home.html: product cards declare image shimmer and Quick View badge cues (
     home,
     /\.card:hover\s+\.quick-view-badge\s*,\s*\.card:focus-within\s+\.quick-view-badge\s*\{[^}]*opacity\s*:\s*1/,
   );
+  assert.match(
+    home,
+    /@media\s*\(max-width:\s*768px\)\s*\{[\s\S]*?\.card\s+\.quick-view-badge\s*\{[^}]*max-width\s*:\s*calc\(100%\s*-\s*24px\)/,
+  );
 
   const badges = home.match(/<span class="quick-view-badge" aria-hidden="true">Quick View<\/span>/g) ?? [];
   assert.equal(badges.length, 16);
