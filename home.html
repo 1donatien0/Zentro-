@@ -421,15 +421,6 @@ padding:20px;
 
 }
 
-.card .quick-view-badge{
-top:88px;
-padding:6px 12px;
-font-size:.72rem;
-max-width:calc(100% - 24px);
-overflow:hidden;
-text-overflow:ellipsis;
-}
-
 }
 
 
@@ -467,6 +458,19 @@ transition:opacity .25s ease, transform .25s ease;
 .card:focus-within .quick-view-badge{
 opacity:1;
 transform:translate(-50%,0);
+}
+
+@media(max-width:768px){
+
+.card .quick-view-badge{
+top:88px;
+padding:6px 12px;
+font-size:.72rem;
+max-width:calc(100% - 24px);
+overflow:hidden;
+text-overflow:ellipsis;
+}
+
 }
 
 .card h3 button{
